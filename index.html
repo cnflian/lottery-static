@@ -23,7 +23,24 @@
                 font-size:clamp(26px,8.5vw,46px);font-weight:700;
                 letter-spacing:clamp(4px,1.6vw,8px);
                 line-height:1.2;text-align:center;text-indent:clamp(4px,1.6vw,8px)}
-  .subtitle{text-align:center;color:var(--muted);font-size:12px;margin-bottom:14px}
+  .subtitle{text-align:center;color:var(--muted);font-size:12px;margin:2px 0 6px}
+  /* 悬念展示：微信好友二维码，默认收起，点击/悬停展开 */
+  .wechat-tease{position:relative;display:flex;justify-content:center;margin-bottom:14px;z-index:100}
+  .wechat-trigger{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);
+                  background:var(--card);color:var(--ink);border-radius:18px;padding:5px 14px;
+                  font-size:12px;cursor:pointer;box-shadow:0 2px 8px rgba(30,40,60,.05)}
+  .wechat-trigger .wx-dot{width:16px;height:16px;border-radius:50%;background:#07c160;
+                          color:#fff;font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
+  .wechat-pop{position:absolute;top:calc(100% + 8px);left:50%;transform:translateX(-50%);
+              background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;
+              box-shadow:0 10px 30px rgba(30,40,60,.18);text-align:center;
+              display:none;width:200px}
+  .wechat-tease.open .wechat-pop,.wechat-tease:hover .wechat-pop{display:block}
+  .wechat-pop img{width:176px;height:176px;display:block;margin:0 auto;border-radius:6px}
+  .wechat-pop .wx-cap{font-size:12px;color:var(--muted);margin-top:8px}
+  /* 底部免责声明 */
+  .footer-note{text-align:center;color:var(--muted);font-size:12px;line-height:1.6;
+               margin:26px 0 4px;padding-top:14px;border-top:1px solid var(--line)}
 
   /* 2. 时间 + 星期 + 日期选择器 */
   .datebar{display:flex;align-items:center;justify-content:center;gap:10px;
@@ -138,7 +155,17 @@
 <div class="wrap">
 
   <div class="title-banner">开奖公告</div>
-  <div class="subtitle">每日彩票开奖结果一览</div>
+  <div class="subtitle">由Tiramisu为您呈现</div>
+
+  <div class="wechat-tease" id="wechatTease">
+    <button type="button" class="wechat-trigger" id="wechatTrigger" aria-label="展开微信好友二维码">
+      <span class="wx-dot">微</span> 添加微信好友 · 获取更多
+    </button>
+    <div class="wechat-pop">
+      <img id="wechatQr" alt="微信好友二维码">
+      <div class="wx-cap">扫码添加好友</div>
+    </div>
+  </div>
 
   <div class="datebar">
     <span class="date-text" id="dateText">加载中…</span>
@@ -154,6 +181,8 @@
     <div class="group-title"><span id="welfareLogo"></span></div>
     <div class="card-grid" id="welfareBody"></div>
   </div>
+
+  <div class="footer-note">* 以上数据仅供参考，开奖号码以官方网站为准!</div>
 
 </div>
 
@@ -179,6 +208,23 @@ const META = {
   "七星彩": "每周二、五、日", "浙江6加1": "每周二、五、日", "浙江20选5": "每天"
 };
 const LOGOS = window.__LOTTERY_LOGOS__ || {};
+
+// 悬念展示：微信好友二维码（内嵌 base64，离线可用）
+(function(){
+  const img = document.getElementById("wechatQr");
+  if(img && LOGOS.wechat_qr) img.src = LOGOS.wechat_qr;
+  const tease = document.getElementById("wechatTease");
+  const trigger = document.getElementById("wechatTrigger");
+  if(trigger){
+    trigger.addEventListener("click", e => {
+      e.stopPropagation();
+      tease.classList.toggle("open");
+    });
+    document.addEventListener("click", e => {
+      if(!tease.contains(e.target)) tease.classList.remove("open");
+    });
+  }
+})();
 
 // 官方彩种 LOGO（真实图片，data URI 内嵌）
 function lotteryLogo(name){
@@ -305,9 +351,6 @@ function detailHtml(r){
      + (backs.length ? '<span class="gap-2">&nbsp;&nbsp;</span>' + backs.map(n => '<span class="ball blue">' + esc(n) + '</span>').join("") : '')
      + '</div></div>';
   const pool = fmtMoney(d.pool || r.pool);
-  if(pool && pool !== "0") h += '<div class="dd-row"><label>奖池金额</label><b class="dd-pool">' + esc(pool) + ' 元</b></div>';
-  if(d.pool_before) h += '<div class="dd-row"><label>开奖前奖池</label><span>' + esc(fmtMoney(d.pool_before)) + ' 元</span></div>';
-  if(d.sales) h += '<div class="dd-row"><label>本期销售额</label><span>' + esc(fmtMoney(d.sales)) + ' 元</span></div>';
   const rows = d.prize_rows || [];
   if(rows.length){
     const hasTotal = rows.some(x => x.length > 3 && x[3]);
@@ -339,6 +382,10 @@ function detailHtml(r){
       h += '<div class="dd-sub">中奖情况</div>' + tableHtml(rows);
     }
   }
+  // 奖池/销售额放在中奖情况之后，让手机首屏优先看到中奖信息
+  if(pool && pool !== "0") h += '<div class="dd-row dd-meta"><label>奖池金额</label><b class="dd-pool">' + esc(pool) + ' 元</b></div>';
+  if(d.pool_before) h += '<div class="dd-row dd-meta"><label>开奖前奖池</label><span>' + esc(fmtMoney(d.pool_before)) + ' 元</span></div>';
+  if(d.sales) h += '<div class="dd-row dd-meta"><label>本期销售额</label><span>' + esc(fmtMoney(d.sales)) + ' 元</span></div>';
   if(d.distribution) h += '<div class="dd-note"><b>一等奖分布：</b>' + esc(d.distribution) + '</div>';
   if(d.prize_note) h += '<div class="dd-note">' + esc(d.prize_note) + '</div>';
   if(d.paid_end) h += '<div class="dd-row"><label>兑奖截止</label><span>' + esc(String(d.paid_end).slice(0, 10)) + '</span></div>';

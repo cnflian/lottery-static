@@ -29,7 +29,7 @@ LOGO_FILES = {
     "大乐透": "dlt.png", "体彩排列三": "pl3.png", "体彩排列五": "pl5.png",
     "七星彩": "qxc.png", "浙江6加1": "zj6j1.png", "浙江20选5": "zj205.png",
 }
-BRAND_FILES = {"sport": "brand_sport.png", "welfare": "brand_welfare.png"}
+BRAND_FILES = {"sport": "brand_sport.png", "welfare": "brand_welfare.png", "wechat_qr": "wechat_qr.png"}
 
 
 DETAIL_FIELDS = ("prize_rows", "top_prize", "distribution", "prize_note", "pool_before",
