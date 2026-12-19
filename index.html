@@ -3,6 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-cache,no-store,must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<meta name="app-version" content="20261219-2120">
 <title>开奖公告</title>
 <style>
   :root{
@@ -157,12 +161,11 @@
   <div class="title-banner">开奖公告</div>
 
   <div class="wechat-tease" id="wechatTease">
-    <button type="button" class="wechat-trigger" id="wechatTrigger" aria-label="展开微信好友二维码">
-      <span class="wx-dot">微</span> 由Tiramisu为您呈现 · 添加微信好友
+    <button type="button" class="wechat-trigger" id="wechatTrigger" aria-label="展开微信二维码">
+      <span class="wx-dot">微</span>
     </button>
     <div class="wechat-pop">
-      <img id="wechatQr" alt="微信好友二维码">
-      <div class="wx-cap">扫码添加好友</div>
+      <img id="wechatQr" alt="微信二维码">
     </div>
   </div>
 
@@ -196,8 +199,27 @@
 </div>
 
 <!-- 官方 LOGO 数据（base64 内嵌，file:// 与 HTTP 均可离线加载） -->
-<script src="logos-embed.js"></script>
+<script src="logos-embed.js?v=20261219"></script>
 <script>
+// 强制刷新：HTTP(S) 托管时检测服务器上的 index.html 是否比当前页面新（版本号不一致），
+// 是则带时间戳重载，绕过浏览器/代理缓存，避免手机端长期停留在旧版页面。
+(function(){
+  if(location.protocol === "file:") return;
+  var cur = (document.querySelector('meta[name="app-version"]') || {}).content || "";
+  if(!cur) return;
+  if(sessionStorage.getItem("lottery_reload_for") === cur) return;
+  fetch(location.pathname + "?_=" + Date.now(), {cache:"no-store"})
+    .then(function(r){ return r.ok ? r.text() : ""; })
+    .then(function(html){
+      var m = /name=["']app-version["'][^>]*content=["']([^"']+)["']/.exec(html);
+      if(m && m[1] && m[1] !== cur){
+        sessionStorage.setItem("lottery_reload_for", m[1]);
+        location.replace(location.pathname + "?_v=" + encodeURIComponent(m[1]) + "&_=" + Date.now() + location.hash);
+      }
+    })
+    .catch(function(){});
+})();
+
 const WEEK = ["星期日","星期一","星期二","星期三","星期四","星期五","星期六"];
 
 // 彩种开奖频次（官方 LOGO 由 logos-embed.js 提供，内嵌 data URI 离线可用）
