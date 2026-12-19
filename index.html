@@ -23,7 +23,6 @@
                 font-size:clamp(26px,8.5vw,46px);font-weight:700;
                 letter-spacing:clamp(4px,1.6vw,8px);
                 line-height:1.2;text-align:center;text-indent:clamp(4px,1.6vw,8px)}
-  .subtitle{text-align:center;color:var(--muted);font-size:12px;margin:2px 0 6px}
   /* 悬念展示：微信好友二维码，默认收起，点击/悬停展开 */
   .wechat-tease{position:relative;display:flex;justify-content:center;margin-bottom:14px;z-index:100}
   .wechat-trigger{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);
@@ -40,7 +39,7 @@
   .wechat-pop .wx-cap{font-size:12px;color:var(--muted);margin-top:8px}
   /* 底部免责声明 */
   .footer-note{text-align:center;color:var(--muted);font-size:12px;line-height:1.6;
-               margin:26px 0 4px;padding-top:14px;border-top:1px solid var(--line)}
+               margin:26px 0 4px}
 
   /* 2. 时间 + 星期 + 日期选择器 */
   .datebar{display:flex;align-items:center;justify-content:center;gap:10px;
@@ -113,7 +112,8 @@
   /* 快乐8详情号码：球径按号码区宽度动态算，手机/电脑都严格 10+10，两端一致 */
   .dd-nums.kl8 .ball{width:var(--detail-ball,26px);height:var(--detail-ball,26px);font-size:var(--detail-font,12px)}
   .dd-pool{color:var(--accent)}
-  .dd-sub{font-size:13px;font-weight:700;margin:14px 0 6px;padding-top:10px;border-top:1px solid var(--line)}
+  .dd-sub{font-size:13px;font-weight:700;margin:10px 0 6px;padding:4px 8px;border-left:3px solid var(--accent);
+          background:#fdf3f3;border-radius:0 4px 4px 0;color:var(--ink)}
   .dd-table{width:100%;border-collapse:collapse;font-size:12px}
   .dd-table th,.dd-table td{padding:6px 4px;border-bottom:1px solid var(--line);text-align:center}
   .dd-table th{color:var(--muted);font-weight:600;background:#fafbfd}
@@ -155,11 +155,10 @@
 <div class="wrap">
 
   <div class="title-banner">开奖公告</div>
-  <div class="subtitle">由Tiramisu为您呈现</div>
 
   <div class="wechat-tease" id="wechatTease">
     <button type="button" class="wechat-trigger" id="wechatTrigger" aria-label="展开微信好友二维码">
-      <span class="wx-dot">微</span> 添加微信好友 · 获取更多
+      <span class="wx-dot">微</span> 由Tiramisu为您呈现 · 添加微信好友
     </button>
     <div class="wechat-pop">
       <img id="wechatQr" alt="微信好友二维码">
