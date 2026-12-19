@@ -15,14 +15,14 @@
        padding:18px 12px 32px}
   .wrap{max-width:860px;margin:0 auto}
 
-  /* 1. 主标题：按素材「标题.png」的字体效果用 CSS 还原——橙红渐变底 + 白色粗体字 */
+  /* 1. 主标题：无底色，综艺字体，颜色与前区红球一致 */
   .title-banner{display:block;width:max-content;max-width:100%;margin:6px auto 4px;
-                padding:clamp(6px,1.6vw,8px) clamp(12px,4vw,20px);border-radius:2px;
-                background:linear-gradient(90deg,#fd4c1b 0%,#ff3212 45%,#fe2b00 100%);
-                color:#fff;font-size:clamp(24px,7.5vw,40px);font-weight:900;
+                padding:4px 8px;
+                color:var(--red);
+                font-family:"STZhongyi","FZZongyiJianZiti","方正综艺简体","综艺简体","综艺体","ZhongYi",sans-serif;
+                font-size:clamp(26px,8.5vw,46px);font-weight:900;
                 letter-spacing:clamp(4px,1.6vw,8px);
-                line-height:1.15;text-align:center;text-indent:clamp(4px,1.6vw,8px);
-                text-shadow:0 1px 1px rgba(0,0,0,.12);box-shadow:0 2px 6px rgba(220,50,0,.18)}
+                line-height:1.2;text-align:center;text-indent:clamp(4px,1.6vw,8px)}
   .subtitle{text-align:center;color:var(--muted);font-size:12px;margin-bottom:14px}
 
   /* 2. 时间 + 星期 + 日期选择器 */
@@ -36,9 +36,9 @@
   .group{margin-bottom:22px}
   .group-title{display:flex;align-items:center;gap:10px;
                margin:0 0 12px;padding-left:10px;border-left:4px solid var(--accent)}
-  #sportLogo,#welfareLogo{flex:0 0 auto;display:inline-flex;align-items:center;line-height:0}
-  /* 品牌 LOGO 按素材原始尺寸 200x64 展示，不缩放（手机窄屏下加 max-width 防溢出） */
-  #sportLogo img,#welfareLogo img{width:auto;height:auto;max-width:100%;display:block}
+  #sportLogo,#welfareLogo{flex:0 0 75%;display:inline-flex;align-items:center;line-height:0;max-width:75%}
+  /* 品牌 LOGO 宽度取卡片宽度的 75%，高度按比例自适应，窄屏不溢出 */
+  #sportLogo img,#welfareLogo img{width:100%;height:auto;display:block}
   .card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,366px),1fr));gap:12px}
   .card{background:var(--card);border:1px solid var(--line);border-radius:12px;
         padding:12px;width:100%;max-width:100%;
