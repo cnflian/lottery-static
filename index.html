@@ -32,14 +32,14 @@
   .date-pick{font-size:14px;padding:6px 10px;border:1px solid var(--line);
              border-radius:8px;background:var(--card);color:var(--ink)}
 
-  /* 3/4. 分表：每组内彩种卡片平铺，彩种+期号在号码上方 */
+  /* 3/4. 分表：每组内彩种卡片强制单列，彩种+期号在号码上方 */
   .group{margin-bottom:22px}
   .group-title{display:flex;align-items:center;gap:10px;
                margin:0 0 12px;padding-left:10px;border-left:4px solid var(--accent)}
   #sportLogo,#welfareLogo{flex:0 0 75%;display:inline-flex;align-items:center;line-height:0;max-width:75%}
   /* 品牌 LOGO 宽度取卡片宽度的 75%，高度按比例自适应，窄屏不溢出 */
   #sportLogo img,#welfareLogo img{width:100%;height:auto;display:block}
-  .card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,366px),1fr));gap:12px}
+  .card-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
   .card{background:var(--card);border:1px solid var(--line);border-radius:12px;
         padding:12px;width:100%;max-width:100%;
         display:grid;grid-template-columns:56px minmax(0,1fr);column-gap:12px;row-gap:8px;
