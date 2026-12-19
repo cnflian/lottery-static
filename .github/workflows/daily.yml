@@ -1,11 +1,11 @@
 name: 每日开奖数据自动更新
 
-# 每天定时抓取最新开奖、累积历史到 SQLite、重新导出 data.json 并自动提交。
+# 每天北京时间 22:15 定时抓取最新开奖、累积历史到 SQLite、重新导出 data.json / logos-embed.js / index.html 并自动提交。
 # 提交后 GitHub Pages 会自动发布新的静态页面（需把仓库 Pages 指向站点根目录）。
 on:
   schedule:
-    # UTC 时间；北京时间 22:30 = UTC 14:30
-    - cron: '30 14 * * *'
+    # GitHub Actions 的 cron 为 UTC 时间；北京时间 22:15 = UTC 14:15（+8 小时）
+    - cron: '15 14 * * *'
   workflow_dispatch:  # 允许在 Actions 页面手动触发
 
 jobs:
