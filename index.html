@@ -28,11 +28,12 @@
 
   /* 3/4. 分表：每组内彩种卡片平铺，彩种+期号在号码上方 */
   .group{margin-bottom:22px}
-  .group-title{display:flex;align-items:center;gap:10px;
-               margin:0 0 12px;padding-left:10px;border-left:4px solid var(--accent)}
-  #sportLogo,#welfareLogo{flex:0 0 auto;display:inline-flex;align-items:center;line-height:0}
-  /* 品牌 LOGO 按素材原始尺寸 200x64 展示，不缩放 */
-  #sportLogo img,#welfareLogo img{width:auto;height:auto;max-width:none;display:block}
+  /* 分组标题：与卡片网格用同一套列定义，品牌 LOGO 占第一列即与卡片等宽 */
+  .group-title{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,366px),1fr));
+               gap:12px;margin:0 0 12px}
+  #sportLogo,#welfareLogo{display:block;width:100%;min-width:0;line-height:0}
+  /* 品牌 LOGO 等比铺满所在列（宽度 = 单张卡片宽度） */
+  #sportLogo img,#welfareLogo img{width:100%;height:auto;max-width:none;display:block}
   .card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,366px),1fr));gap:12px}
   .card{background:var(--card);border:1px solid var(--line);border-radius:12px;
         padding:12px;width:100%;max-width:100%;
