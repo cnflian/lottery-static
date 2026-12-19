@@ -81,6 +81,21 @@ def export_json():
         json.dump(payload, f, ensure_ascii=False, separators=(",", ":"))
     with open(EMBED_JS, "w", encoding="utf-8") as f:
         f.write("window.__EMBED_DATA__=" + json.dumps(payload, ensure_ascii=False, separators=(",", ":")) + ";\n")
+    # 同一份数据同时内联进 index.html：页面单文件即可显示完整详情（含中奖情况），
+    # 不依赖 data.json / data-embed.js 是否被缓存或加载成功。
+    try:
+        idx_path = os.path.join(HERE, "index.html")
+        with open(idx_path, encoding="utf-8") as f:
+            html = f.read()
+        s, e = "/*INLINE_DATA_START*/", "/*INLINE_DATA_END*/"
+        if s in html and e in html:
+            blob = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+            i, j = html.index(s) + len(s), html.index(e)
+            html = html[:i] + "window.__EMBED_DATA__=" + blob + ";" + html[j:]
+            with open(idx_path, "w", encoding="utf-8") as f:
+                f.write(html)
+    except Exception:
+        pass
     return payload
 
 
