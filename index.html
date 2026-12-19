@@ -47,7 +47,7 @@
         box-shadow:0 2px 10px rgba(30,40,60,.04);cursor:pointer;transition:box-shadow .15s,border-color .15s}
   .card:hover{border-color:#e6b7b9;box-shadow:0 4px 14px rgba(200,22,29,.10)}
   .card-logo-col{grid-column:1;grid-row:1/3;width:56px;height:56px;display:flex;align-items:center;
-                 justify-content:center}
+                 justify-content:center;background:#f2f5fa;border-radius:12px}
   .lotto-logo{width:56px;height:56px;object-fit:contain;line-height:0}
   .card-info{grid-column:2;grid-row:1;min-width:0;display:flex;align-items:center;gap:8px}
   .card-lottery{display:flex;align-items:center;gap:6px;font-size:15px;font-weight:700;
@@ -92,17 +92,20 @@
   .dd-row{display:flex;align-items:flex-start;gap:10px;margin:6px 0}
   .dd-row label{flex:0 0 76px;color:var(--muted);font-size:12px;padding-top:2px}
   .dd-row b,.dd-row span{font-size:14px}
-  .dd-nums{display:flex;flex-wrap:wrap;gap:5px}
+  .dd-nums{display:flex;flex-wrap:wrap;gap:5px;min-width:0;flex:1}
   .dd-nums .ball{width:26px;height:26px;font-size:12px}
+  /* 快乐8详情号码：球径按号码区宽度动态算，手机/电脑都严格 10+10，两端一致 */
+  .dd-nums.kl8 .ball{width:var(--detail-ball,26px);height:var(--detail-ball,26px);font-size:var(--detail-font,12px)}
   .dd-pool{color:var(--accent)}
   .dd-sub{font-size:13px;font-weight:700;margin:14px 0 6px;padding-top:10px;border-top:1px solid var(--line)}
   .dd-table{width:100%;border-collapse:collapse;font-size:12px}
   .dd-table th,.dd-table td{padding:6px 4px;border-bottom:1px solid var(--line);text-align:center}
   .dd-table th{color:var(--muted);font-weight:600;background:#fafbfd}
   /* 快乐8中奖情况：选十~选一选项卡，避免长表格把弹窗撑得过长 */
-  .kl8-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px}
-  .kl8-tab{border:1px solid var(--line);background:#fafbfd;color:var(--ink);border-radius:6px;
-           padding:5px 12px;font-size:12px;cursor:pointer;transition:background .15s,border-color .15s}
+  .kl8-tabs{display:flex;flex-wrap:nowrap;gap:4px;margin:8px 0 2px}
+  .kl8-tab{flex:1 1 0;min-width:0;border:1px solid var(--line);background:#fafbfd;color:var(--ink);
+           border-radius:5px;padding:5px 0;font-size:12px;white-space:nowrap;cursor:pointer;
+           transition:background .15s,border-color .15s}
   .kl8-tab:hover{border-color:#e6b7b9}
   .kl8-tab.active{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
   .kl8-panel{display:none}
@@ -180,7 +183,8 @@ function lotteryLogo(name){
   return '<span class="lotto-logo" style="background:#8a94a3"></span>';
 }
 function brandLogo(kind){ return LOGOS[kind] ? '<img src="' + LOGOS[kind] + '" alt="' + (kind === "sport" ? "中国体育彩票" : "中国福利彩票") + '">' : ""; }
-function freqOf(name){ return META[name] || ""; }
+// 开奖频次统一格式：括号括起并补「开奖」，如「（每天开奖）」「（每周二、四、日开奖）」
+function freqOf(name){ const f = META[name]; return f ? "（" + f + "开奖）" : ""; }
 
 let DATA = null;
 let currentDate = "";
@@ -232,6 +236,25 @@ function renderCards(rows, boxId){
 const MOBILE_BP = 480;
 const MOBILE_MAX_BALL = 33;
 
+// 给定容器宽度与球径上限，求严格「10+10」的最大整数球径
+function ballSizeFor(W, max){
+  const gap = 5;
+  let d = Math.floor((W - 9 * gap) / 10);
+  if(11 * d + 10 * gap <= W) d = Math.floor((W - 10 * gap) / 11);
+  return Math.max(14, Math.min(d, max));
+}
+
+// 详情弹窗里快乐8号码：按号码区实际宽度算球径，手机/电脑都严格 10+10
+function fitDetailBalls(){
+  const box = document.querySelector('#modalBody .dd-nums.kl8');
+  if(!box) return;
+  const W = box.clientWidth;
+  if(!W) return;
+  const d = ballSizeFor(W, 33);
+  box.style.setProperty('--detail-ball', d + 'px');
+  box.style.setProperty('--detail-font', Math.max(10, Math.round(d * 0.48)) + 'px');
+}
+
 function fitBalls(){
   const root = document.documentElement.style;
   const gap = 5;
@@ -247,9 +270,7 @@ function fitBalls(){
   if(!probe) return;
   const W = probe.clientWidth;
   if(!W) return;
-  let d = Math.floor((W - 9 * gap) / 10);      // 10 个球刚好放下
-  if(11 * d + 10 * gap <= W) d = Math.floor((W - 10 * gap) / 11); // 保证放不下 11 个
-  d = Math.max(14, Math.min(d, MOBILE_MAX_BALL));
+  const d = ballSizeFor(W, MOBILE_MAX_BALL);
   root.setProperty('--ball-size', d + 'px');
   root.setProperty('--ball-font', Math.max(10, Math.round(d * 0.48)) + 'px');
   root.setProperty('--balls-gap', gap + 'px');
@@ -272,11 +293,11 @@ function detailHtml(r){
   const date = d.draw_date || r.draw_date;
   const week = d.week ? "（周" + esc(d.week.replace(/^周/, "")) + "）" : "";
   const freq = freqOf(r.lottery);
-  let h = '<div class="dd-head"><b>' + esc(r.lottery) + '</b>' + (freq ? '<em class="dd-freq">（' + esc(freq) + '）</em>' : '') + '<span>第' + esc(issue) + '期</span></div>';
+  let h = '<div class="dd-head"><b>' + esc(r.lottery) + '</b>' + (freq ? '<em class="dd-freq">' + esc(freq) + '</em>' : '') + '<span>第' + esc(issue) + '期</span></div>';
   h += '<div class="dd-date">' + esc(date) + week + '</div>';
   const fronts = (d.front || r.front || "").split(/\s+/).filter(Boolean);
   const backs = (d.back || r.back || "").split(/\s+/).filter(Boolean);
-  h += '<div class="dd-row"><label>开奖号码</label><div class="dd-nums">'
+  h += '<div class="dd-row"><label>开奖号码</label><div class="dd-nums' + (fronts.length > 10 ? ' kl8' : '') + '">'
      + fronts.map(n => '<span class="ball red">' + esc(n) + '</span>').join("")
      + (backs.length ? '<span class="gap-2">&nbsp;&nbsp;</span>' + backs.map(n => '<span class="ball blue">' + esc(n) + '</span>').join("") : '')
      + '</div></div>';
@@ -342,6 +363,7 @@ function openModal(key){
     }));
   }
   document.getElementById("modalMask").classList.add("open");
+  fitDetailBalls();
 }
 function closeModal(){ document.getElementById("modalMask").classList.remove("open"); }
 
@@ -361,7 +383,7 @@ function render(date){
 let _fitTimer = null;
 window.addEventListener("resize", () => {
   clearTimeout(_fitTimer);
-  _fitTimer = setTimeout(() => { if(DATA) fitBalls(); }, 120);
+  _fitTimer = setTimeout(() => { if(DATA){ fitBalls(); fitDetailBalls(); } }, 120);
 });
 
 // 点击号码卡片查看详情；点击遮罩或关闭按钮收起
