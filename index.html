@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache,no-store,must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="app-version" content="20261219-2307">
+<meta name="app-version" content="20261219-2315">
 <title>开奖公告</title>
 <style>
   :root{
@@ -29,7 +29,7 @@
                 line-height:1.2;text-align:center;text-indent:clamp(4px,1.6vw,8px)}
   /* 悬念展示：微信好友二维码，默认收起，点击/悬停展开 */
   .date-row{display:flex;align-items:center;justify-content:center;gap:8px}
-  .wechat-tease{position:relative;display:inline-flex;align-items:center;z-index:100}
+  .wechat-tease{position:relative;display:inline-flex;align-items:center}
   .wechat-trigger{display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line);
                   background:var(--card);color:var(--ink);border-radius:50%;padding:0;
                   width:28px;height:28px;min-width:28px;cursor:pointer;box-shadow:0 2px 8px rgba(30,40,60,.05);
@@ -72,14 +72,13 @@
   .card-logo-col{grid-column:1;grid-row:1/3;width:56px;height:56px;display:flex;align-items:center;
                  justify-content:center;background:#f2f5fa;border-radius:12px}
   .lotto-logo{width:56px;height:56px;object-fit:contain;line-height:0}
-  .card-info{grid-column:2;grid-row:1;min-width:0;display:grid;
-             grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;column-gap:6px}
+  .card-info{grid-column:2;grid-row:1;min-width:0;display:flex;align-items:center;gap:6px}
   .card-lottery{display:flex;align-items:center;gap:6px;font-size:15px;font-weight:700;
-                white-space:nowrap;min-width:0;overflow:hidden;justify-self:start}
+                white-space:nowrap;flex-shrink:0}
   .freq{font-size:11px;font-weight:400;color:var(--muted);background:#f2f4f8;
-        padding:1px 6px;border-radius:8px;white-space:nowrap;justify-self:end;text-align:right}
+        padding:1px 6px;border-radius:8px;white-space:nowrap;margin-left:auto;flex-shrink:0}
   .card-issue{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;
-              white-space:nowrap;justify-self:center;text-align:center}
+              white-space:nowrap;flex-shrink:0}
   .empty{color:var(--muted);font-size:13px;padding:8px 0}
 
   /* 号码圆圈：位于右列（LOGO 右侧）；球径由 JS 按容器宽度动态计算，
@@ -144,8 +143,8 @@
     .date-text{font-size:15px}
     .card{padding:10px;grid-template-columns:48px minmax(0,1fr);column-gap:10px}
     .card-logo-col,.lotto-logo{width:48px;height:48px}
-    .card-info{column-gap:4px}
-    .card-lottery{font-size:14px;gap:4px;min-width:0}
+    .card-info{gap:4px}
+    .card-lottery{font-size:14px;gap:4px}
     .card-lottery b{overflow:hidden;text-overflow:ellipsis}
     .freq{font-size:10px;padding:1px 5px;white-space:nowrap}
     .card-issue{font-size:11px;white-space:nowrap}
@@ -299,8 +298,7 @@ function renderCards(rows, boxId){
     return '<div class="card" data-key="' + esc(cardKey(r)) + '" title="点击查看开奖详情">' +
       '<div class="card-logo-col">' + lotteryLogo(r.lottery) + '</div>' +
       '<div class="card-info">' +
-        '<span class="card-lottery"><b>' + esc(r.lottery) + '</b></span>' +
-        '<span class="card-issue">第' + esc(r.issue) + '期</span>' +
+        '<span class="card-lottery"><b>' + esc(r.lottery) + '</b><span class="card-issue">第' + esc(r.issue) + '期</span></span>' +
         (freq ? '<span class="freq">' + esc(freq) + '</span>' : '') +
       '</div>' +
       ballsHtml(r.front_nums, r.back_nums) +
