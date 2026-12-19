@@ -56,7 +56,6 @@
         padding:1px 6px;border-radius:8px;white-space:nowrap}
   .card-right{display:flex;align-items:center;gap:6px;white-space:nowrap;margin-left:auto}
   .card-issue{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
-  .card-hint{font-size:11px;color:var(--muted)}
   .empty{color:var(--muted);font-size:13px;padding:8px 0}
 
   /* 号码圆圈：位于右列（LOGO 右侧）；球径由 JS 按容器宽度动态计算，
@@ -120,13 +119,18 @@
     .date-text{font-size:15px}
     .card{padding:10px;grid-template-columns:48px minmax(0,1fr);column-gap:10px}
     .card-logo-col,.lotto-logo{width:48px;height:48px}
-    .card-lottery{font-size:14px}
-    .card-issue{font-size:11px}
+    .card-info{gap:6px}
+    .card-lottery{font-size:14px;gap:4px;min-width:0}
+    .card-lottery b{overflow:hidden;text-overflow:ellipsis}
+    .freq{font-size:10px;padding:1px 5px;flex-shrink:0}
+    .card-issue{font-size:11px;flex-shrink:0}
   }
 
   @media(max-width:360px){
     .card{padding:8px;grid-template-columns:44px minmax(0,1fr);column-gap:8px}
     .card-logo-col,.lotto-logo{width:44px;height:44px}
+    .freq{font-size:9px;padding:1px 4px}
+    .card-issue{font-size:10px}
   }
 </style>
 </head>
@@ -221,8 +225,7 @@ function renderCards(rows, boxId){
       '<div class="card-info">' +
         '<span class="card-lottery"><b>' + esc(r.lottery) + '</b>' +
           (freq ? '<span class="freq">' + esc(freq) + '</span>' : '') + '</span>' +
-        '<span class="card-right"><span class="card-issue">第' + esc(r.issue) + '期</span>' +
-          '<span class="card-hint">详情 ›</span></span>' +
+        '<span class="card-right"><span class="card-issue">第' + esc(r.issue) + '期</span></span>' +
       '</div>' +
       ballsHtml(r.front_nums, r.back_nums) +
     '</div>';
