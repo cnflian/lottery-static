@@ -33,8 +33,17 @@ lottery_static/
 ├── db.py                # SQLite 数据层（按彩种+期号去重、保留历史）
 ├── data/lottery.db      # 历史开奖数据库
 ├── vendor/              # 官方接口抓取模块
-└── .github/workflows/daily.yml
+├── fetch_daily_lottery.py  # 主抓取脚本副本（与云端主工作区同源，仓库独立运行时使用）
+├── render_preview.py    # 汇总报告 HTML 渲染（仓库独立运行时使用）
+└── .github/workflows/daily.yml   # 每天北京时间 22:15 定时抓取并提交（GitHub Pages 自动发布）
 ```
+
+## 部署到 GitHub
+
+1. 新建 GitHub 仓库并推送本目录（`git push -u origin main`）。
+2. 仓库 Settings → Pages → Source 选 `Deploy from a branch`，分支 `main`、目录 `/ (root)` 保存，得到 `https://<用户名>.github.io/<仓库名>/`。
+3. 仓库 Actions 页确认 Workflow「每日开奖数据自动更新」已启用，可点 Run workflow 手动验证一次。
+4. 之后每天北京时间 22:15（UTC 14:15）自动抓取→入库→导出→提交，Pages 自动发布新数据。GitHub Actions 的 cron 可能有几分钟到十几分钟的延迟；Actions 仓库 60 天无活动时定时任务会被暂停，可在页面手动启用。
 
 ## 打开方式
 
