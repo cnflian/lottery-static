@@ -18,7 +18,7 @@
 - 主标题「开奖公告」无底色，采用微软雅黑（`Microsoft YaHei`），文字颜色与前区红球 `var(--red)` 一致，字号用 `clamp()` 响应式，不直接贴图片、不溢出窄屏。
 - 微信好友二维码：资料库「图片素材」的微信个人二维码已按用户新图替换（`wechat_qr.png`，长图等比显示，宽 176px 不变形），以悬念入口展示，点击/悬停展开。
 - `build.py` 每次构建把 `logos/` 下图片（含微信二维码）编码为 data URI 写入 `logos-embed.js`，页面同步加载，离线（`file://`）也能显示真实图标与二维码，不依赖外部网络。
-- 为避免手机端因外部资源被缓存而看不到中奖情况/二维码：**当前这份数据与二维码同时内联在 `index.html` 中**（数据位于 `/*INLINE_DATA_START*/` 标记段，`build.py` 每次构建自动重写；二维码直接作为 `<img src="data:...">`）。即使 `data.json`、`data-embed.js`、`logos-embed.js` 都没更新或加载失败，页面自身也能渲染完整中奖情况和二维码。
+- 为避免手机端因外部资源被缓存而看不到中奖情况/二维码/旧品牌 LOGO：**当前这份数据、二维码与两个品牌 LOGO 同时内联在 `index.html` 中**（数据位于 `/*INLINE_DATA_START*/` 标记段，`build.py` 每次构建自动重写；二维码直接作为 `<img src="data:...">`；体彩/福彩品牌 LOGO 位于 `/*INLINE_BRAND_START*/` 的 `window.__BRAND_LOGOS__`，`build.py` 自动重写，`brandLogo()` 优先读取它）。即使 `data.json`、`data-embed.js`、`logos-embed.js` 都没更新或加载失败，页面自身也能渲染完整中奖情况、二维码与正确的品牌 LOGO。
 
 ## 目录结构
 
@@ -38,5 +38,5 @@ lottery_static/
 
 ## 打开方式
 
-- 通过 HTTP 托管访问时，页面用 fetch 读取同源 `data.json`（`cache:no-store`），LOGO 由 `logos-embed.js` 提供；页面加载时会检测服务器上的 `index.html` 是否比当前缓存更新（比对 `meta[name=app-version]`），不同则带时间戳强制重载，确保手机端不会停留在旧版页面。
-- 直接双击 `index.html`（`file://`）时，浏览器禁止读取本地 JSON——`index.html` 内已内联同一份数据（`window.__EMBED_DATA__`），即使不加载 `data-embed.js` 也能完整显示详情与中奖情况；LOGO 通过 `<script>` 同步加载 `logos-embed.js`，二维码已内联在 HTML 中，离线也能显示真实官方图标与二维码，均不需要服务器。
+- 通过 HTTP 托管访问时，页面用 fetch 读取同源 `data.json`（`cache:no-store`），彩种 LOGO 由 `logos-embed.js` 提供（版本参数 `?v=` 会随改动升级）；页面加载时会检测服务器上的 `index.html` 是否比当前缓存更新（比对 `meta[name=app-version]`），不同则带时间戳强制重载，确保手机端不会停留在旧版页面。
+- 直接双击 `index.html`（`file://`）时，浏览器禁止读取本地 JSON——`index.html` 内已内联同一份数据（`window.__EMBED_DATA__`），即使不加载 `data-embed.js` 也能完整显示详情与中奖情况；彩种 LOGO 通过 `<script>` 同步加载 `logos-embed.js`，品牌 LOGO 与二维码已内联在 HTML 中，离线也能显示真实官方图标与二维码，均不需要服务器。

@@ -111,6 +111,20 @@ def export_logos():
         logos[name] = "data:image/png;base64," + b64
     with open(LOGOS_EMBED_JS, "w", encoding="utf-8") as f:
         f.write("window.__LOTTERY_LOGOS__=" + json.dumps(logos, ensure_ascii=False, separators=(",", ":")) + ";\n")
+    # 品牌 LOGO（体彩/福彩）同时内联进 index.html：手机端不依赖 logos-embed.js 是否被缓存
+    try:
+        idx_path = os.path.join(HERE, "index.html")
+        with open(idx_path, encoding="utf-8") as f:
+            html = f.read()
+        s, e = "/*INLINE_BRAND_START*/", "/*INLINE_BRAND_END*/"
+        if s in html and e in html:
+            brand = {k: logos[k] for k in ("sport", "welfare") if k in logos}
+            i, j = html.index(s) + len(s), html.index(e)
+            html = html[:i] + "window.__BRAND_LOGOS__=" + json.dumps(brand, ensure_ascii=False, separators=(",", ":")) + ";" + html[j:]
+            with open(idx_path, "w", encoding="utf-8") as f:
+                f.write(html)
+    except Exception:
+        pass
     return len(logos)
 
 
