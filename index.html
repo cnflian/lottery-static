@@ -70,6 +70,7 @@
   .ball.red{background:var(--red)}
   .ball.blue{background:var(--blue)}
   .sep{color:var(--muted);font-size:12px;margin:0 2px}
+  .gap-2{display:inline-block;white-space:pre}
   .back-group{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
 
   /* 5. 详情弹窗 */
@@ -86,6 +87,7 @@
   .modal-body{padding:14px 18px 20px;font-size:14px}
   .dd-head{font-size:15px;font-weight:700;margin-bottom:2px}
   .dd-head span{font-size:12px;color:var(--muted);font-weight:400;margin-left:8px}
+  .dd-freq{font-size:12px;color:var(--muted);font-weight:400;font-style:normal;margin-left:6px}
   .dd-date{font-size:12px;color:var(--muted);margin-bottom:12px}
   .dd-row{display:flex;align-items:flex-start;gap:10px;margin:6px 0}
   .dd-row label{flex:0 0 76px;color:var(--muted);font-size:12px;padding-top:2px}
@@ -97,6 +99,14 @@
   .dd-table{width:100%;border-collapse:collapse;font-size:12px}
   .dd-table th,.dd-table td{padding:6px 4px;border-bottom:1px solid var(--line);text-align:center}
   .dd-table th{color:var(--muted);font-weight:600;background:#fafbfd}
+  /* 快乐8中奖情况：选十~选一选项卡，避免长表格把弹窗撑得过长 */
+  .kl8-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px}
+  .kl8-tab{border:1px solid var(--line);background:#fafbfd;color:var(--ink);border-radius:6px;
+           padding:5px 12px;font-size:12px;cursor:pointer;transition:background .15s,border-color .15s}
+  .kl8-tab:hover{border-color:#e6b7b9}
+  .kl8-tab.active{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+  .kl8-panel{display:none}
+  .kl8-panel.active{display:block}
   .dd-note{font-size:12px;color:var(--ink);line-height:1.6;margin:10px 0}
   .dd-source{margin-top:14px;font-size:12px}
   .dd-source a{color:var(--blue);text-decoration:none}
@@ -184,7 +194,7 @@ function esc(s){ return String(s==null?"":s).replace(/[&<>"]/g, c=>({"&":"&amp;"
 function ballsHtml(front, back){
   let h = '<div class="balls">';
   (front||[]).forEach(n => h += '<span class="ball red">' + esc(n) + '</span>');
-  if(back && back.length) h += '<span class="back-group"><span class="sep">|</span>';
+  if(back && back.length) h += '<span class="back-group"><span class="gap-2">&nbsp;&nbsp;</span>';
   (back||[]).forEach(n => h += '<span class="ball blue">' + esc(n) + '</span>');
   if(back && back.length) h += '</span>';
   return h + '</div>';
@@ -261,13 +271,14 @@ function detailHtml(r){
   const issue = d.issue || r.issue;
   const date = d.draw_date || r.draw_date;
   const week = d.week ? "（周" + esc(d.week.replace(/^周/, "")) + "）" : "";
-  let h = '<div class="dd-head"><b>' + esc(r.lottery) + '</b><span>第' + esc(issue) + '期</span></div>';
+  const freq = freqOf(r.lottery);
+  let h = '<div class="dd-head"><b>' + esc(r.lottery) + '</b>' + (freq ? '<em class="dd-freq">（' + esc(freq) + '）</em>' : '') + '<span>第' + esc(issue) + '期</span></div>';
   h += '<div class="dd-date">' + esc(date) + week + '</div>';
   const fronts = (d.front || r.front || "").split(/\s+/).filter(Boolean);
   const backs = (d.back || r.back || "").split(/\s+/).filter(Boolean);
   h += '<div class="dd-row"><label>开奖号码</label><div class="dd-nums">'
      + fronts.map(n => '<span class="ball red">' + esc(n) + '</span>').join("")
-     + (backs.length ? '<span class="sep">|</span>' + backs.map(n => '<span class="ball blue">' + esc(n) + '</span>').join("") : '')
+     + (backs.length ? '<span class="gap-2">&nbsp;&nbsp;</span>' + backs.map(n => '<span class="ball blue">' + esc(n) + '</span>').join("") : '')
      + '</div></div>';
   const pool = fmtMoney(d.pool || r.pool);
   if(pool && pool !== "0") h += '<div class="dd-row"><label>奖池金额</label><b class="dd-pool">' + esc(pool) + ' 元</b></div>';
@@ -276,15 +287,33 @@ function detailHtml(r){
   const rows = d.prize_rows || [];
   if(rows.length){
     const hasTotal = rows.some(x => x.length > 3 && x[3]);
-    h += '<div class="dd-sub">中奖情况</div><table class="dd-table"><thead><tr>'
-       + '<th>奖级</th><th>中奖注数</th><th>单注奖金</th>' + (hasTotal ? '<th>总奖金</th>' : '') + '</tr></thead><tbody>';
-    rows.forEach(row => {
-      const label = row[0] || "", cnt = row[1] || "", money = row[2] || "", total = row[3] || "";
-      h += '<tr><td>' + esc(label) + '</td><td>' + (cnt ? esc(fmtMoney(cnt)) + '注' : '—') + '</td>'
-         + '<td>' + (money ? esc(fmtMoney(money)) + '元' : '—') + '</td>'
-         + (hasTotal ? '<td>' + (total ? esc(fmtMoney(total)) + '元' : '—') + '</td>' : '') + '</tr>';
-    });
-    h += '</tbody></table>';
+    const tableHtml = (list) => {
+      let t = '<table class="dd-table"><thead><tr>'
+            + '<th>奖级</th><th>中奖注数</th><th>单注奖金</th>' + (hasTotal ? '<th>总奖金</th>' : '') + '</tr></thead><tbody>';
+      list.forEach(row => {
+        const label = row[0] || "", cnt = row[1] || "", money = row[2] || "", total = row[3] || "";
+        t += '<tr><td>' + esc(label) + '</td><td>' + (cnt ? esc(fmtMoney(cnt)) + '注' : '—') + '</td>'
+           + '<td>' + (money ? esc(fmtMoney(money)) + '元' : '—') + '</td>'
+           + (hasTotal ? '<td>' + (total ? esc(fmtMoney(total)) + '元' : '—') + '</td>' : '') + '</tr>';
+      });
+      return t + '</tbody></table>';
+    };
+    // 快乐8：按「选十~选一」拆成 10 个选项卡，一次只显示一组，避免弹窗过长
+    if(r.lottery === "快乐8"){
+      const order = ["选十","选九","选八","选七","选六","选五","选四","选三","选二","选一"];
+      const groups = order.filter(g => rows.some(x => String(x[0] || "").indexOf(g) === 0));
+      if(groups.length){
+        h += '<div class="dd-sub">中奖情况</div><div class="kl8-tabs" data-kl8-tabs>'
+           + groups.map((g,i) => '<button type="button" class="kl8-tab' + (i===0?' active':'') + '" data-grp="' + g + '">' + g + '</button>').join('')
+           + '</div>'
+           + groups.map((g,i) => '<div class="kl8-panel' + (i===0?' active':'') + '" data-grp="' + g + '">'
+               + tableHtml(rows.filter(x => String(x[0] || "").indexOf(g) === 0)) + '</div>').join('');
+      } else {
+        h += '<div class="dd-sub">中奖情况</div>' + tableHtml(rows);
+      }
+    } else {
+      h += '<div class="dd-sub">中奖情况</div>' + tableHtml(rows);
+    }
   }
   if(d.distribution) h += '<div class="dd-note"><b>一等奖分布：</b>' + esc(d.distribution) + '</div>';
   if(d.prize_note) h += '<div class="dd-note">' + esc(d.prize_note) + '</div>';
@@ -301,7 +330,17 @@ function detailHtml(r){
 function openModal(key){
   const r = currentRows.find(x => cardKey(x) === key);
   if(!r) return;
-  document.getElementById("modalBody").innerHTML = detailHtml(r);
+  const body = document.getElementById("modalBody");
+  body.innerHTML = detailHtml(r);
+  // 快乐8选项卡切换：按钮与面板按 data-grp 对应，一次只显示一组
+  const tabs = body.querySelectorAll("[data-kl8-tabs] .kl8-tab");
+  if(tabs.length){
+    tabs.forEach(tab => tab.addEventListener("click", () => {
+      const g = tab.getAttribute("data-grp");
+      tabs.forEach(t => t.classList.toggle("active", t === tab));
+      body.querySelectorAll(".kl8-panel").forEach(p => p.classList.toggle("active", p.getAttribute("data-grp") === g));
+    }));
+  }
   document.getElementById("modalMask").classList.add("open");
 }
 function closeModal(){ document.getElementById("modalMask").classList.remove("open"); }
