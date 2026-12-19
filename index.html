@@ -36,8 +36,8 @@
   .group{margin-bottom:22px}
   .group-title{display:flex;align-items:center;gap:10px;
                margin:0 0 12px;padding-left:10px;border-left:4px solid var(--accent)}
-  #sportLogo,#welfareLogo{flex:0 0 75%;display:inline-flex;align-items:center;line-height:0;max-width:75%}
-  /* 品牌 LOGO 宽度取卡片宽度的 75%，高度按比例自适应，窄屏不溢出 */
+  #sportLogo,#welfareLogo{flex:0 0 75%;display:inline-flex;align-items:center;line-height:0;max-width:220px}
+  /* 品牌 LOGO 宽度取卡片宽度的 75%，上限 220px，高度按比例自适应，宽屏不过度拉伸、窄屏不溢出 */
   #sportLogo img,#welfareLogo img{width:100%;height:auto;display:block}
   .card-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
   .card{background:var(--card);border:1px solid var(--line);border-radius:12px;
