@@ -15,8 +15,14 @@
        padding:18px 12px 32px}
   .wrap{max-width:860px;margin:0 auto}
 
-  /* 1. 主标题：资料库「标题.png」横幅（开奖结果），原始宽高比自适应 */
-  .title-banner{display:block;margin:2px auto 6px;max-width:100%;height:auto}
+  /* 1. 主标题：按素材「标题.png」的字体效果用 CSS 还原——橙红渐变底 + 白色粗体字 */
+  .title-banner{display:block;width:max-content;max-width:100%;margin:6px auto 4px;
+                padding:clamp(6px,1.6vw,8px) clamp(12px,4vw,20px);border-radius:2px;
+                background:linear-gradient(90deg,#fd4c1b 0%,#ff3212 45%,#fe2b00 100%);
+                color:#fff;font-size:clamp(24px,7.5vw,40px);font-weight:900;
+                letter-spacing:clamp(4px,1.6vw,8px);
+                line-height:1.15;text-align:center;text-indent:clamp(4px,1.6vw,8px);
+                text-shadow:0 1px 1px rgba(0,0,0,.12);box-shadow:0 2px 6px rgba(220,50,0,.18)}
   .subtitle{text-align:center;color:var(--muted);font-size:12px;margin-bottom:14px}
 
   /* 2. 时间 + 星期 + 日期选择器 */
@@ -28,12 +34,11 @@
 
   /* 3/4. 分表：每组内彩种卡片平铺，彩种+期号在号码上方 */
   .group{margin-bottom:22px}
-  /* 分组标题：与卡片网格用同一套列定义，品牌 LOGO 占第一列即与卡片等宽 */
-  .group-title{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,366px),1fr));
-               gap:12px;margin:0 0 12px}
-  #sportLogo,#welfareLogo{display:block;width:100%;min-width:0;line-height:0}
-  /* 品牌 LOGO 等比铺满所在列（宽度 = 单张卡片宽度） */
-  #sportLogo img,#welfareLogo img{width:100%;height:auto;max-width:none;display:block}
+  .group-title{display:flex;align-items:center;gap:10px;
+               margin:0 0 12px;padding-left:10px;border-left:4px solid var(--accent)}
+  #sportLogo,#welfareLogo{flex:0 0 auto;display:inline-flex;align-items:center;line-height:0}
+  /* 品牌 LOGO 按素材原始尺寸 200x64 展示，不缩放（手机窄屏下加 max-width 防溢出） */
+  #sportLogo img,#welfareLogo img{width:auto;height:auto;max-width:100%;display:block}
   .card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,366px),1fr));gap:12px}
   .card{background:var(--card);border:1px solid var(--line);border-radius:12px;
         padding:12px;width:100%;max-width:100%;
@@ -99,7 +104,6 @@
 
   @media(max-width:640px){
     body{padding:14px 8px 24px}
-    .title-banner{width:280px}
     .date-text{font-size:15px}
     .card{padding:10px;grid-template-columns:48px minmax(0,1fr);column-gap:10px}
     .card-logo-col,.lotto-logo{width:48px;height:48px}
@@ -116,7 +120,7 @@
 <body>
 <div class="wrap">
 
-  <img id="titleBanner" class="title-banner" alt="开奖结果">
+  <div class="title-banner">开奖结果</div>
   <div class="subtitle">每日彩票开奖结果一览</div>
 
   <div class="datebar">
@@ -158,12 +162,6 @@ const META = {
   "七星彩": "每周二、五、日", "浙江6加1": "每周二、五、日", "浙江20选5": "每天"
 };
 const LOGOS = window.__LOTTERY_LOGOS__ || {};
-
-// 主标题横幅：资料库「标题.png」，data URI 内嵌，file:// 离线也能显示
-(function(){
-  const tb = document.getElementById("titleBanner");
-  if(tb && LOGOS.title) tb.src = LOGOS.title;
-})();
 
 // 官方彩种 LOGO（真实图片，data URI 内嵌）
 function lotteryLogo(name){

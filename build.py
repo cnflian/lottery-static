@@ -30,8 +30,6 @@ LOGO_FILES = {
     "七星彩": "qxc.png", "浙江6加1": "zj6j1.png", "浙江20选5": "zj205.png",
 }
 BRAND_FILES = {"sport": "brand_sport.png", "welfare": "brand_welfare.png"}
-# 主标题横幅（取自资料库「标题.png」，橙红渐变白字「开奖结果」）
-TITLE_FILES = {"title": "title.png"}
 
 
 DETAIL_FIELDS = ("prize_rows", "top_prize", "distribution", "prize_note", "pool_before",
@@ -89,7 +87,7 @@ def export_json():
 def export_logos():
     """把官方 LOGO 以 data URI 内嵌成 logos-embed.js，file:// 离线也能显示真实图标。"""
     logos = {}
-    for name, fn in list(LOGO_FILES.items()) + list(BRAND_FILES.items()) + list(TITLE_FILES.items()):
+    for name, fn in list(LOGO_FILES.items()) + list(BRAND_FILES.items()):
         path = os.path.join(LOGOS_DIR, fn)
         if not os.path.exists(path):
             continue
