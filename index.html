@@ -498,9 +498,9 @@ function loadData(){
     .then(r => { if(!r.ok) throw new Error("HTTP " + r.status); return r.json(); });
 }
 function loadEmbeddedOrFetch(){
-  if(window.__EMBED_DATA__) return Promise.resolve(window.__EMBED_DATA__);
-  return loadData().catch(e => {
-    if(location.protocol === "file:") {
+  if(location.protocol !== "file:") {
+    return loadData().catch(e => {
+      if(window.__EMBED_DATA__) return Promise.resolve(window.__EMBED_DATA__);
       return new Promise((resolve, reject) => {
         const s = document.createElement("script");
         s.src = "data-embed.js?t=" + Date.now();
@@ -508,8 +508,15 @@ function loadEmbeddedOrFetch(){
         s.onerror = () => reject(e);
         document.head.appendChild(s);
       });
-    }
-    throw e;
+    });
+  }
+  if(window.__EMBED_DATA__) return Promise.resolve(window.__EMBED_DATA__);
+  return new Promise((resolve, reject) => {
+    const s = document.createElement("script");
+    s.src = "data-embed.js?t=" + Date.now();
+    s.onload = () => window.__EMBED_DATA__ ? resolve(window.__EMBED_DATA__) : reject(e);
+    s.onerror = () => reject(e);
+    document.head.appendChild(s);
   });
 }
 loadEmbeddedOrFetch()
